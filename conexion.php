@@ -6,14 +6,27 @@ $dbName = getenv('DB_NAME') ?: (getenv('MYSQLDATABASE') ?: 'app');
 $port = getenv('DB_PORT') ?: (getenv('MYSQLPORT') ?: 3306);
 $socket = getenv('DB_SOCKET') ?: null;
 
-$conexion = new mysqli($host, $user, $password, $dbName, $port, $socket);
+try {
+    $conexion = new mysqli($host, $user, $password, $dbName, $port, $socket);
+} catch (mysqli_sql_exception $error) {
+    error_log('Error de conexión a MySQL: ' . $error->getMessage());
 
-if ($conexion->connect_error) {
     if (php_sapi_name() === 'cli') {
-        die('Error de conexión: ' . $conexion->connect_error);
+        die('Error de conexión a MySQL. Revisa las variables de entorno de la base de datos.');
     }
 
     http_response_code(500);
-    die('No se pudo conectar a la base de datos. Verifica las variables DB_HOST, DB_USER, DB_PASSWORD y DB_NAME.');
+    die('No se pudo conectar a la base de datos. Revisa la configuración del servicio.');
+}
+
+if ($conexion->connect_error) {
+    if (php_sapi_name() === 'cli') {
+        error_log('Error de conexión a MySQL: ' . $conexion->connect_error);
+        die('Error de conexión a MySQL. Revisa las variables de entorno de la base de datos.');
+    }
+
+    http_response_code(500);
+    error_log('Error de conexión a MySQL: ' . $conexion->connect_error);
+    die('No se pudo conectar a la base de datos. Revisa la configuración del servicio.');
 }
 ?>
