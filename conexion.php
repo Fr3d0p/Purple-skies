@@ -1,9 +1,9 @@
 <?php
-$host = getenv('DB_HOST') ?: 'localhost';
-$user = getenv('DB_USER') ?: 'root';
-$password = getenv('DB_PASSWORD') ?: '';
-$dbName = getenv('DB_NAME') ?: 'app';
-$port = getenv('DB_PORT') ?: 3306;
+$host = getenv('DB_HOST') ?: (getenv('MYSQLHOST') ?: 'localhost');
+$user = getenv('DB_USER') ?: (getenv('MYSQLUSER') ?: 'root');
+$password = getenv('DB_PASSWORD') ?: (getenv('MYSQLPASSWORD') ?: '');
+$dbName = getenv('DB_NAME') ?: (getenv('MYSQLDATABASE') ?: 'app');
+$port = getenv('DB_PORT') ?: (getenv('MYSQLPORT') ?: 3306);
 $socket = getenv('DB_SOCKET') ?: null;
 
 $conexion = new mysqli($host, $user, $password, $dbName, $port, $socket);
