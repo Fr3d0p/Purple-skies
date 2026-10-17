@@ -64,21 +64,19 @@ if ($_SESSION['rol'] !== 'administrador') {
                     <th>ID</th>
                     <th>Nombre completo</th>
                     <th>Username</th>
-                    <th>Password</th>
                     <th>Rol</th>
                 </tr>
             </thead>
             <tbody>";
             
-                $consulta = mysqli_query($conexion, 'SELECT * FROM usuarios');
+                $consulta = mysqli_query($conexion, 'SELECT id, nombre_completo, user, rol FROM usuarios');
                 while ($fila = mysqli_fetch_array($consulta)) {
                     echo "
                     <tr>
                         <td>" . $fila['id'] . "</td>
-                        <td>" . $fila['nombre_completo'] . "</td>
-                        <td>" . $fila['user'] . "</td>
-                        <td>" . $fila['password'] . "</td>
-                        <td>" . $fila['rol'] . "</td>
+                        <td>" . htmlspecialchars($fila['nombre_completo'], ENT_QUOTES, 'UTF-8') . "</td>
+                        <td>" . htmlspecialchars($fila['user'], ENT_QUOTES, 'UTF-8') . "</td>
+                        <td>" . htmlspecialchars($fila['rol'], ENT_QUOTES, 'UTF-8') . "</td>
                     </tr>
                     ";
                 } echo"</tbody>     </table>";

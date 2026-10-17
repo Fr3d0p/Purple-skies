@@ -28,7 +28,33 @@ if ($stmt = $conexion->prepare('SELECT id, password, rol FROM usuarios WHERE use
         $stmt->fetch();
 
         // se confirma que la cuenta existe ahora validamos la contraseña
-        if ($_POST['password'] === $password) {
+        $submittedPassword = $_POST['password'];
+        $passwordInfo = password_get_info($password);
+        $isHashedPassword = isset($passwordInfo['algo']) && $passwordInfo['algo'] !== null;
+        $passwordIsValid = $isHashedPassword
+            ? password_verify($submittedPassword, $password)
+            : hash_equals($password, $submittedPassword);
+
+        if ($passwordIsValid) {
+            if (!$isHashedPassword || password_needs_rehash($password, PASSWORD_DEFAULT)) {
+                $newHash = password_hash($submittedPassword, PASSWORD_DEFAULT);
+                $update = $conexion->prepare('UPDATE usuarios SET password = ? WHERE id = ?');
+                if (!$update) {
+                    error_log('No se pudo preparar la actualización del hash de contraseña: ' . $conexion->error);
+                    header('Location: login.php?error=1');
+                    exit();
+                }
+
+                $update->bind_param('si', $newHash, $id);
+                if (!$update->execute()) {
+                    error_log('No se pudo actualizar el hash de contraseña: ' . $update->error);
+                    $update->close();
+                    header('Location: login.php?error=1');
+                    exit();
+                }
+                $update->close();
+            }
+
             // la conexión será exitosa, se crea la sesión
             session_regenerate_id();
             $_SESSION['loggedin'] = TRUE;
